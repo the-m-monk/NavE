@@ -1,0 +1,7 @@
+{
+  "large_tile_width": 50000,
+  "small_tile_width": 2000,
+  "sources": {
+    "land_polygons_split_4326": "https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip"
+  }
+}
