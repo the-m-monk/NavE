@@ -1,0 +1,6 @@
+store everything as references to 2km squared tiles
+keep out road speed for first version
+store intra-tile features within tile data
+store inter-tile features as references to avoid duplication
+
+make wasm first target
