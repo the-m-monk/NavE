@@ -1,0 +1,8 @@
+[package]
+name = "nave-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+nave-core.workspace = true
+macroquad = "0.4.16"

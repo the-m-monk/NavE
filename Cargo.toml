@@ -1,6 +1,10 @@
-[package]
-name = "NavE"
+[workspace]
+members = ["crates/nave-core", "crates/nave-compiler", "implementations/nave-web"]
+resolver = "3"
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
+[workspace.dependencies]
+nave-core = { path = "crates/nave-core" }

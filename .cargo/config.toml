@@ -1,0 +1,3 @@
+[alias]
+build-compiler = "build -p nave-compiler"
+build-web = "build -p nave-web --target wasm32-unknown-unknown"
