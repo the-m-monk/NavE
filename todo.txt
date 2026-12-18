@@ -1,6 +1,16 @@
+ensure compliant use of osm data
+
+use EPSG:3857
+column tile index increases east
+row tile index increases north
+
+{l,s}_{row}_{col}.til
+
+add tile size overides in either tile header or index for edge tiles
 store everything as references to 2km squared tiles
 keep out road speed for first version
 store intra-tile features within tile data
 store inter-tile features as references to avoid duplication
+add feature LODs, add min_detail field to each render vertex
 
 make wasm first target
