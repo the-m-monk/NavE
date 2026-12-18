@@ -28,9 +28,28 @@ fn run() -> Result<(), String> {
     let state = GlobalState::new(&config_text)
         .map_err(|error| format!("invalid config '{}': {error}", config_path.display()))?;
 
+    let working_dir_error = |error| {
+        format!(
+            "could not inspect working directory '{}': {error}",
+            state.working_directory.display()
+        )
+    };
+
+    let mut entries = fs::read_dir(&state.working_directory).map_err(working_dir_error)?;
+    if entries
+        .next()
+        .transpose()
+        .map_err(working_dir_error)?
+        .is_some()
+    {
+        return Err(format!(
+            "working directory '{}' must be empty",
+            state.working_directory.display()
+        ));
+    }
+
     Ok(())
 
-    // clear working dir
     // get sources
     // create tile index
     //  create tile lookup bitmap
