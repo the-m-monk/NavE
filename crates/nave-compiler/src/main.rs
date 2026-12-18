@@ -1,3 +1,6 @@
+pub mod gs;
+
+use gs::GlobalState;
 use nave_core as _;
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
@@ -20,8 +23,17 @@ fn run() -> Result<(), String> {
         return Err(format!("expected exactly one config path\n{usage}"));
     }
 
-    let _config = fs::read_to_string(&config_path)
+    let config_text = fs::read_to_string(&config_path)
         .map_err(|error| format!("could not read config '{}': {error}", config_path.display()))?;
+    let state = GlobalState::new(&config_text)
+        .map_err(|error| format!("invalid config '{}': {error}", config_path.display()))?;
 
     Ok(())
+
+    // clear working dir
+    // get sources
+    // create tile index
+    //  create tile lookup bitmap
+    // create tile files
+    //  create coastline BVGTFs
 }
