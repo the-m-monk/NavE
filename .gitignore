@@ -1,4 +1,4 @@
 /target
 *.osm.pbf
-/data/terrain/
 __pycache__/
+/default
