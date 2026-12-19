@@ -1,4 +1,7 @@
-use std::{fs::File, io::BufWriter};
+use std::{
+    fs::File,
+    io::{BufWriter, Write},
+};
 
 pub struct U32Bitmap {
     pub valid_bit_count: u32,
@@ -6,10 +9,28 @@ pub struct U32Bitmap {
 }
 
 impl U32Bitmap {
-    pub fn save(&self, f: &BufWriter<File>) -> Result<(), std::io::Error> {
-        //save vec len
-        //save u8 of valid_bit_count % (vec.len * 8) (note: is this math right?)
-        //save vec data
+    pub fn save(&self, f: &mut BufWriter<File>) -> Result<(), std::io::Error> {
+        if self.data.len() != self.valid_bit_count.div_ceil(32) as usize {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "bitmap length does not match valid bit count",
+            ));
+        }
+
+        f.write_all(
+            &u32::try_from(self.data.len())
+                .map_err(|_| {
+                    std::io::Error::new(std::io::ErrorKind::InvalidInput, "length exceeds u32::MAX")
+                })?
+                .to_le_bytes(),
+        )?;
+
+        f.write_all(&[(self.valid_bit_count % 8) as u8])?;
+
+        for u in &self.data {
+            f.write_all(&u.to_le_bytes())?;
+        }
+
         Ok(())
     }
 }
