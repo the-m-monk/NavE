@@ -53,7 +53,6 @@ fn run() -> Result<(), String> {
 
     Ok(())
 
-    // get sources
     // create tile index
     //  create tile lookup bitmap
     // create tile files
