@@ -4,6 +4,12 @@ use std::path::PathBuf;
 pub struct GlobalState<'a> {
     pub config: JsonObject<'a>,
     pub working_directory: PathBuf,
+
+fn val_to_pathbuf(config: &JsonObject, s: &str) -> PathBuf {
+    let path_val = config
+        .get_string(s)
+        .unwrap_or_else(|| panic!("config lookup for '{s}' failed"));
+    return PathBuf::from(path_val.as_ref());
 }
 
 impl<'a> GlobalState<'a> {
@@ -13,10 +19,7 @@ impl<'a> GlobalState<'a> {
 
         match value {
             Some(JsonValue::Object(config)) => {
-                let working_directory = config
-                    .get_string("working_directory")
-                    .ok_or("working_directory must be a string")?;
-                let working_directory = PathBuf::from(working_directory.as_ref());
+                let working_directory = val_to_pathbuf(&config, "working_directory");
 
                 Ok(Self {
                     config,
