@@ -42,3 +42,8 @@ pub fn get_sources(state: &gs::GlobalState) {
         &state.source_cache_dir.join("land_polygons_split_4326.zip"),
     );
 }
+
+pub fn prepare(state: &gs::GlobalState) {
+    std::fs::create_dir(state.working_directory.join("sources"))
+        .expect("Error: failed to create working sources directory");
+}

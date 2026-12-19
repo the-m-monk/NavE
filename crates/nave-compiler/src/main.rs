@@ -50,6 +50,7 @@ fn run() -> Result<(), String> {
     }
 
     sources::get_sources(&state);
+    sources::prepare(&state);
 
     Ok(())
 
