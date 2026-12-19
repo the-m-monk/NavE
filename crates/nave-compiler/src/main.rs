@@ -1,8 +1,8 @@
 pub mod gs;
 pub mod sources;
+mod ti;
 
 use gs::GlobalState;
-use nave_core as _;
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
