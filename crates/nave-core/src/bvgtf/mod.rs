@@ -6,7 +6,7 @@
 
 // have feature precision bit flags (u8 for small objects, u16 for larger objects)
 
-#[repr(C, packed)]
+#[repr(C)]
 struct BvgtfHeader {
     magic: i32,
     version: u8,
