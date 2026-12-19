@@ -1,5 +1,6 @@
 {
   "working_directory": "./default",
+  "source_cache_dir": "./sources",
 
   "large_tile_width": 50000,
   "small_tile_width": 2000,
