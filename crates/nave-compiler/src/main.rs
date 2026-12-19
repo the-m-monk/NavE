@@ -53,7 +53,9 @@ fn run() -> Result<(), String> {
     sources::prepare(&state);
 
     let tile_index = ti::create_from_sources(&state);
-    tile_index.save(&state.working_directory.join("tile.idx"));
+    tile_index
+        .save(&state.working_directory.join("tile.idx"))
+        .expect("Error: failed to save tile.idx to disk");
 
     Ok(())
 
