@@ -43,7 +43,30 @@ pub fn get(state: &gs::GlobalState) {
     );
 }
 
+fn unpack_archive(path: &Path, destination: &Path) {
+    let complete = destination.join(".unpacked");
+    if complete.is_file() {
+        println!("OK (cached)");
+        return;
+    }
+
+    let file = File::open(path).expect("Error: failed to open source archive");
+    let mut archive = zip::ZipArchive::new(file)
+        .expect("Error: failed to read source archive");
+    archive
+        .extract(destination)
+        .expect("Error: failed to unpack source archive");
+    File::create(complete).expect("Error: failed to mark source archive as unpacked");
+    println!("OK");
+}
+
 pub fn prepare(state: &gs::GlobalState) {
-    std::fs::create_dir(state.working_directory.join("sources"))
-        .expect("Error: failed to create working sources directory");
+    let destination = state.source_cache_dir.join("unpacked");
+
+    print!("unpacking 'sources.land_polygons_split_4326': ");
+    let _ = std::io::stdout().flush();
+    unpack_archive(
+        &state.source_cache_dir.join("land_polygons_split_4326.zip"),
+        &destination.join("land_polygons_split_4326"),
+    );
 }
