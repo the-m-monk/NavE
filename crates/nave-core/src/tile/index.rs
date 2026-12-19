@@ -4,6 +4,8 @@ use std::{
     path::Path,
 };
 
+use crate::tile::bitmap::U32Bitmap;
+
 #[derive(Debug, thiserror::Error)]
 pub enum TileIndexError {
     #[error("tile index IO error: {0}")]
@@ -18,7 +20,9 @@ pub struct TileIndex {
     // tiles are always squares, so recording height is not needed
     pub small_tile_width: u32,
     pub large_tile_width: u32,
-    // todo: presence bitmap here
+
+    pub small_tile_presence: U32Bitmap,
+    pub large_tile_presence: U32Bitmap,
 }
 
 impl TileIndex {
@@ -31,6 +35,10 @@ impl TileIndex {
         writer.write_all(&self.magic.to_le_bytes())?;
         writer.write_all(&self.small_tile_width.to_le_bytes())?;
         writer.write_all(&self.large_tile_width.to_le_bytes())?;
+
+        self.small_tile_presence.save(&writer);
+        self.large_tile_presence.save(&writer);
+
         writer.flush()?;
         Ok(())
     }
