@@ -21,7 +21,7 @@ pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
             .expect("Error: 'large_tile_width' must be a valid u32"),
 
         //todo: unstub
-        small_tile_resemce: U32Bitmap {
+        small_tile_presence: U32Bitmap {
             valid_bit_count: 0,
             data: vec![],
         },
