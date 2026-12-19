@@ -36,8 +36,8 @@ impl TileIndex {
         writer.write_all(&self.small_tile_width.to_le_bytes())?;
         writer.write_all(&self.large_tile_width.to_le_bytes())?;
 
-        self.small_tile_presence.save(&writer);
-        self.large_tile_presence.save(&writer);
+        self.small_tile_presence.save(&mut writer)?;
+        self.large_tile_presence.save(&mut writer)?;
 
         writer.flush()?;
         Ok(())
