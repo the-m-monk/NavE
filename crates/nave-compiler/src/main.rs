@@ -52,6 +52,9 @@ fn run() -> Result<(), String> {
     sources::get(&state);
     sources::prepare(&state);
 
+    let tile_index = ti::create_from_sources(&state);
+    tile_index.save(&state.working_directory.join("tile.idx"));
+
     Ok(())
 
     // create tile index
