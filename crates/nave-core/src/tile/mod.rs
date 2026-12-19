@@ -1,4 +1,4 @@
-mod index;
+pub mod index;
 
 pub struct GeoCoordinate {
     lat: f64,

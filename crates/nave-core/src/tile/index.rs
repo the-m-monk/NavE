@@ -6,7 +6,7 @@ pub enum TileIndexError {}
 pub const TILE_INDEX_HEADER_MAGIC: u32 = 0x4C9CC7A1;
 
 #[repr(C)]
-struct TileIndexHeader {
+pub struct TileIndexHeader {
     magic: u32,
     // tiles are always squares, so recording height is not needed
     small_tile_width: u32,
