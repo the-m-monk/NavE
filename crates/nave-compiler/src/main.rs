@@ -49,7 +49,7 @@ fn run() -> Result<(), String> {
         ));
     }
 
-    sources::get_sources(&state);
+    sources::get(&state);
     sources::prepare(&state);
 
     Ok(())

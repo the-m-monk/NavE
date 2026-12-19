@@ -22,7 +22,7 @@ fn get_src(url: &str, path: &Path) {
     println!("OK")
 }
 
-pub fn get_sources(state: &gs::GlobalState) {
+pub fn get(state: &gs::GlobalState) {
     if !std::fs::exists(&state.source_cache_dir)
         .expect("Error: failed to check if 'source_cache_dir' exists")
     {
