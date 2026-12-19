@@ -2,3 +2,4 @@
 *.osm.pbf
 __pycache__/
 /default
+/sources

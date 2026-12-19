@@ -1,4 +1,5 @@
 pub mod gs;
+pub mod sources;
 
 use gs::GlobalState;
 use nave_core as _;
@@ -47,6 +48,8 @@ fn run() -> Result<(), String> {
             state.working_directory.display()
         ));
     }
+
+    sources::get_sources(&state);
 
     Ok(())
 

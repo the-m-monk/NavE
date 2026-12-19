@@ -6,3 +6,4 @@ edition.workspace = true
 [dependencies]
 jsonc-parser = { version = "0.34.2", default-features = false }
 nave-core.workspace = true
+reqwest = { version = "0.13.5", features = ["blocking"] }
