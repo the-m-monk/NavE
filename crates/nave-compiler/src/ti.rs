@@ -20,16 +20,17 @@ pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
             .parse::<u32>()
             .expect("Error: 'large_tile_width' must be a valid u32"),
 
-        //todo: unstub
-        small_tile_presence: U32Bitmap {
-            valid_bit_count: 0,
-            data: vec![],
-        },
-        large_tile_presence: U32Bitmap {
-            valid_bit_count: 0,
-            data: vec![],
-        },
+        small_tile_presence: create_small_tile_presence_from_sources(),
+        large_tile_presence: create_large_tile_presence_from_sources(),
     };
 
     return idx_hdr;
+}
+
+fn create_small_tile_presence_from_sources() -> U32Bitmap {
+    todo!()
+}
+
+fn create_large_tile_presence_from_sources() -> U32Bitmap {
+    todo!()
 }
