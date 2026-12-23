@@ -52,7 +52,7 @@ impl TileIndex {
     }
 }
 
-fn world_tile_dimensions(tile_width: u32) -> u32 {
+pub fn world_tile_dimensions(tile_width: u32) -> u32 {
     assert!(tile_width > 0, "tile width must be greater than 0");
     let tiles_per_half = (super::WORLD_HALF_WIDTH / tile_width as f64).ceil() as u32;
     tiles_per_half * 2
