@@ -27,6 +27,27 @@ impl U32Bitmap {
         }
     }
 
+    pub fn set(&mut self, index: u32) {
+        assert!(index < self.valid_bit_count, "bitmap index out of bounds");
+        let word = (index / 32) as usize;
+        let bit = index % 32;
+        self.data[word] |= 1u32 << bit;
+    }
+
+    pub fn clear(&mut self, index: u32) {
+        assert!(index < self.valid_bit_count, "bitmap index out of bounds");
+        let word = (index / 32) as usize;
+        let bit = index % 32;
+        self.data[word] &= !(1u32 << bit);
+    }
+
+    pub fn get(&self, index: u32) -> bool {
+        assert!(index < self.valid_bit_count, "bitmap index out of bounds");
+        let word = (index / 32) as usize;
+        let bit = index % 32;
+        (self.data[word] & (1u32 << bit)) != 0
+    }
+
     pub fn save(&self, writer: &mut impl Write) -> Result<(), std::io::Error> {
         if self.data.len() != self.valid_bit_count.div_ceil(32) as usize {
             return Err(std::io::Error::new(
@@ -109,5 +130,25 @@ mod tests {
 
         let empty = U32Bitmap::filled(0, true);
         assert!(empty.data.is_empty());
+    }
+
+    #[test]
+    fn set_get_and_clear_bits() {
+        let mut bitmap = U32Bitmap::new(65);
+        assert!(!bitmap.get(0));
+        assert!(!bitmap.get(32));
+        assert!(!bitmap.get(64));
+
+        bitmap.set(0);
+        bitmap.set(32);
+        bitmap.set(64);
+        assert!(bitmap.get(0));
+        assert!(bitmap.get(32));
+        assert!(bitmap.get(64));
+
+        bitmap.clear(32);
+        assert!(!bitmap.get(32));
+        assert!(bitmap.get(0));
+        assert!(bitmap.get(64));
     }
 }
