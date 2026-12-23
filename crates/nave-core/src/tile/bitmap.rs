@@ -6,6 +6,27 @@ pub struct U32Bitmap {
 }
 
 impl U32Bitmap {
+    pub fn new(valid_bit_count: u32) -> Self {
+        Self::filled(valid_bit_count, false)
+    }
+
+    pub fn filled(valid_bit_count: u32, value: bool) -> Self {
+        let word_count = valid_bit_count.div_ceil(32) as usize;
+        let mut data = vec![if value { u32::MAX } else { 0 }; word_count];
+
+        let remainder = valid_bit_count % 32;
+        if value && remainder != 0 {
+            if let Some(last) = data.last_mut() {
+                *last = (1u32 << remainder) - 1;
+            }
+        }
+
+        Self {
+            valid_bit_count,
+            data,
+        }
+    }
+
     pub fn save(&self, writer: &mut impl Write) -> Result<(), std::io::Error> {
         if self.data.len() != self.valid_bit_count.div_ceil(32) as usize {
             return Err(std::io::Error::new(
@@ -68,5 +89,25 @@ mod tests {
         let mut buf = Vec::new();
         let err = bitmap.save(&mut buf).unwrap_err();
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
+    }
+
+    #[test]
+    fn new_prepopulates_zeroed_words() {
+        let bitmap = U32Bitmap::new(33);
+        assert_eq!(bitmap.valid_bit_count, 33);
+        assert_eq!(bitmap.data, vec![0, 0]);
+    }
+
+    #[test]
+    fn filled_true_masks_trailing_bits() {
+        let bitmap = U32Bitmap::filled(35, true);
+        assert_eq!(bitmap.valid_bit_count, 35);
+        assert_eq!(bitmap.data, vec![u32::MAX, 0b111]);
+
+        let aligned = U32Bitmap::filled(32, true);
+        assert_eq!(aligned.data, vec![u32::MAX]);
+
+        let empty = U32Bitmap::filled(0, true);
+        assert!(empty.data.is_empty());
     }
 }
