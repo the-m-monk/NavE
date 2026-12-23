@@ -42,4 +42,43 @@ impl TileIndex {
         writer.flush()?;
         Ok(())
     }
+
+    pub fn small_tile_dimensions(&self) -> u32 {
+        world_tile_dimensions(self.small_tile_width)
+    }
+
+    pub fn large_tile_dimensions(&self) -> u32 {
+        world_tile_dimensions(self.large_tile_width)
+    }
+}
+
+fn world_tile_dimensions(tile_width: u32) -> u32 {
+    assert!(tile_width > 0, "tile width must be greater than 0");
+    let tiles_per_half = (super::WORLD_HALF_WIDTH / tile_width as f64).ceil() as u32;
+    tiles_per_half * 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn world_tile_dimensions_rounds_up_partial_tiles() {
+        let index = TileIndex {
+            magic: TILE_INDEX_HEADER_MAGIC,
+            small_tile_width: 2_000,
+            large_tile_width: 50_000,
+            small_tile_presence: U32Bitmap {
+                valid_bit_count: 0,
+                data: vec![],
+            },
+            large_tile_presence: U32Bitmap {
+                valid_bit_count: 0,
+                data: vec![],
+            },
+        };
+
+        assert_eq!(index.small_tile_dimensions(), 20_038);
+        assert_eq!(index.large_tile_dimensions(), 802);
+    }
 }
