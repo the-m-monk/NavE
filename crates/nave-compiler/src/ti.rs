@@ -32,7 +32,7 @@ pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
 
 fn open_land_polygons(
     gs: &GlobalState,
-) -> Result<shapefile::Reader<BufReader<File>, BufReader<File>>, shapefile::Error> {
+) -> Result<shapefile::ShapeReader<BufReader<File>>, shapefile::Error> {
     let shp_path = gs
         .source_cache_dir
         .join("unpacked")
@@ -40,13 +40,13 @@ fn open_land_polygons(
         .join("land-polygons-split-4326")
         .join("land_polygons.shp");
 
-    shapefile::Reader::from_path(shp_path)
+    shapefile::ShapeReader::from_path(shp_path)
 }
 
 fn iter_land_polygons(
-    reader: &mut shapefile::Reader<BufReader<File>, BufReader<File>>,
-) -> impl Iterator<Item = Result<(shapefile::Polygon, shapefile::dbase::Record), shapefile::Error>> + '_ {
-    reader.iter_shapes_and_records_as::<shapefile::Polygon, shapefile::dbase::Record>()
+    reader: &mut shapefile::ShapeReader<BufReader<File>>,
+) -> impl Iterator<Item = Result<shapefile::Polygon, shapefile::Error>> + '_ {
+    reader.iter_shapes_as::<shapefile::Polygon>()
 }
 
 fn create_small_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) -> U32Bitmap {
@@ -58,7 +58,7 @@ fn create_small_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) ->
 
     //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
     //for entry in iter_land_polygons(&mut reader) {
-    //    let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
+    //    let _polygon = entry.expect("Error: failed to read land polygon");
     //}
 
     //todo!()
@@ -74,7 +74,7 @@ fn create_large_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) ->
 
     //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
     //for entry in iter_land_polygons(&mut reader) {
-    //    let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
+    //    let _polygon = entry.expect("Error: failed to read land polygon");
     //}
 
     //todo!()
