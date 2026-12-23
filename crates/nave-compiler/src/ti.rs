@@ -1,5 +1,7 @@
 // TileIndex preperation
 
+use std::{fs::File, io::BufReader};
+
 use crate::gs::GlobalState;
 use nave_core::tile::{bitmap::U32Bitmap, index};
 
@@ -28,17 +30,23 @@ pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
     return idx_hdr;
 }
 
+fn open_land_polygons(
+    gs: &GlobalState,
+) -> Result<shapefile::Reader<BufReader<File>, BufReader<File>>, shapefile::Error> {
+    let shp_path = gs
+        .source_cache_dir
+        .join("unpacked")
+        .join("land_polygons_split_4326")
+        .join("land-polygons-split-4326")
+        .join("land_polygons.shp");
+
+    shapefile::Reader::from_path(shp_path)
+}
+
 fn iter_land_polygons(
-    _gs: &GlobalState,
-) -> Result<
-    Box<
-        dyn Iterator<
-            Item = Result<(shapefile::Polygon, shapefile::dbase::Record), shapefile::Error>,
-        >,
-    >,
-    shapefile::Error,
-> {
-    todo!()
+    reader: &mut shapefile::Reader<BufReader<File>, BufReader<File>>,
+) -> impl Iterator<Item = Result<(shapefile::Polygon, shapefile::dbase::Record), shapefile::Error>> + '_ {
+    reader.iter_shapes_and_records_as::<shapefile::Polygon, shapefile::dbase::Record>()
 }
 
 fn create_small_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) -> U32Bitmap {
@@ -48,7 +56,8 @@ fn create_small_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) ->
         .expect("Error: total small tile count exceeds u32::MAX");
     let bitmap = U32Bitmap::new(total_tiles);
 
-    //for entry in iter_land_polygons(gs).expect("Error: failed to open land polygons") {
+    //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
+    //for entry in iter_land_polygons(&mut reader) {
     //    let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
     //}
 
@@ -63,7 +72,8 @@ fn create_large_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) ->
         .expect("Error: total large tile count exceeds u32::MAX");
     let bitmap = U32Bitmap::new(total_tiles);
 
-    //for entry in iter_land_polygons(gs).expect("Error: failed to open land polygons") {
+    //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
+    //for entry in iter_land_polygons(&mut reader) {
     //    let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
     //}
 
