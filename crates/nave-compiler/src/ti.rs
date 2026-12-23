@@ -20,17 +20,34 @@ pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
             .parse::<u32>()
             .expect("Error: 'large_tile_width' must be a valid u32"),
 
-        small_tile_presence: create_small_tile_presence_from_sources(),
-        large_tile_presence: create_large_tile_presence_from_sources(),
+        small_tile_presence: create_small_tile_presence_from_sources(gs),
+        large_tile_presence: create_large_tile_presence_from_sources(gs),
     };
 
     return idx_hdr;
 }
 
-fn create_small_tile_presence_from_sources() -> U32Bitmap {
+fn iter_land_polygons(
+    _gs: &GlobalState,
+) -> Result<
+    Box<dyn Iterator<Item = Result<(shapefile::Polygon, shapefile::dbase::Record), shapefile::Error>>>,
+    shapefile::Error,
+> {
     todo!()
 }
 
-fn create_large_tile_presence_from_sources() -> U32Bitmap {
+fn create_small_tile_presence_from_sources(gs: &GlobalState) -> U32Bitmap {
+    for entry in iter_land_polygons(gs).expect("Error: failed to open land polygons") {
+        let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
+    }
+
+    todo!()
+}
+
+fn create_large_tile_presence_from_sources(gs: &GlobalState) -> U32Bitmap {
+    for entry in iter_land_polygons(gs).expect("Error: failed to open land polygons") {
+        let (_polygon, _record) = entry.expect("Error: failed to read land polygon");
+    }
+
     todo!()
 }
