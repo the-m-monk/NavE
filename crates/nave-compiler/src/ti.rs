@@ -2,7 +2,7 @@
 
 use std::{fs::File, io::BufReader};
 
-use crate::gs::GlobalState;
+use crate::{gs::GlobalState, pgbm};
 use nave_core::tile::{bitmap::U32Bitmap, index};
 
 pub(crate) fn create_from_sources(gs: &GlobalState) -> index::TileIndex {
@@ -50,33 +50,35 @@ fn iter_land_polygons(
 }
 
 fn create_small_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) -> U32Bitmap {
-    let side = index::world_tile_dimensions(tile_width);
-    let total_tiles = side
-        .checked_mul(side)
-        .expect("Error: total small tile count exceeds u32::MAX");
-    let bitmap = U32Bitmap::new(total_tiles);
-
-    //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
-    //for entry in iter_land_polygons(&mut reader) {
-    //    let _polygon = entry.expect("Error: failed to read land polygon");
-    //}
-
-    //todo!()
-    return bitmap;
+    create_tile_presence_from_sources(gs, tile_width)
 }
 
 fn create_large_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) -> U32Bitmap {
+    create_tile_presence_from_sources(gs, tile_width)
+}
+
+fn create_tile_presence_from_sources(gs: &GlobalState, tile_width: u32) -> U32Bitmap {
     let side = index::world_tile_dimensions(tile_width);
     let total_tiles = side
         .checked_mul(side)
-        .expect("Error: total large tile count exceeds u32::MAX");
-    let bitmap = U32Bitmap::new(total_tiles);
+        .expect("Error: total tile count exceeds u32::MAX");
+    let mut bitmap = U32Bitmap::new(total_tiles);
 
-    //let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
-    //for entry in iter_land_polygons(&mut reader) {
-    //    let _polygon = entry.expect("Error: failed to read land polygon");
-    //}
+    let mut reader = open_land_polygons(gs).expect("Error: failed to open land polygons");
+    let mut grid_rings: Vec<Vec<(f64, f64)>> = Vec::new();
+    let mut intersections: Vec<f64> = Vec::new();
 
-    //todo!()
-    return bitmap;
+    for entry in iter_land_polygons(&mut reader) {
+        let polygon = entry.expect("Error: failed to read land polygon");
+        pgbm::rasterize_polygon_into_bitmap(
+            &polygon,
+            side,
+            tile_width,
+            &mut bitmap,
+            &mut grid_rings,
+            &mut intersections,
+        );
+    }
+
+    bitmap
 }
