@@ -10,6 +10,7 @@
   },
 
   "sources": {
-    "land_polygons_split_4326": "https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip"
+    "land_polygons_split_4326": "https://osmdata.openstreetmap.de/download/land-polygons-split-4326.zip",
+    "planet_latest": "https://planet.openstreetmap.org/pbf/planet-latest.osm.pbf"
   }
 }

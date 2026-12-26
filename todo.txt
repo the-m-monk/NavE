@@ -14,3 +14,5 @@ store inter-tile features as references to avoid duplication
 add feature LODs, add min_detail field to each render vertex
 
 make wasm first target
+
+do progress bar for osm.pbf via number of bytes consumed so far

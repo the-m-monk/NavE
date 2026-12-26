@@ -5,6 +5,33 @@ use std::process::Command;
 
 use crate::gs;
 
+fn resolve_url(url: &str) -> String {
+    let null_device = if cfg!(windows) { "NUL" } else { "/dev/null" };
+    let output = Command::new("curl")
+        .args([
+            "--silent",
+            "--head",
+            "--location",
+            "--output",
+            null_device,
+            "--write-out",
+            "%{url_effective}",
+        ])
+        .arg(url)
+        .output();
+
+    if let Ok(output) = output
+        && output.status.success()
+    {
+        let resolved = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if !resolved.is_empty() {
+            return resolved;
+        }
+    }
+
+    url.to_string()
+}
+
 fn get_src(url: &str, path: &Path) {
     if path.exists() {
         println!("OK (cached)");
@@ -17,10 +44,12 @@ fn get_src(url: &str, path: &Path) {
     part_os.push(".part");
     let part_path = PathBuf::from(part_os);
 
+    let effective_url = resolve_url(url);
+
     let status = Command::new("curl")
         .args(["--fail", "--location", "--progress-bar", "-C", "-", "-o"])
         .arg(&part_path)
-        .arg(url)
+        .arg(&effective_url)
         .status()
         .expect("Error: failed to invoke curl");
 
@@ -50,6 +79,18 @@ pub fn get(state: &gs::GlobalState) {
             .expect("Error: failed to fetch 'sources.land_polygons_split_4326' from the config")
             .as_ref(),
         &state.source_cache_dir.join("land_polygons_split_4326.zip"),
+    );
+
+    std::print!("fetching 'sources.planet_latest': ");
+    let _ = std::io::stdout().flush();
+    get_src(
+        state
+            .config
+            .get_object("sources")
+            .and_then(|sources| sources.get_string("planet_latest"))
+            .expect("Error: failed to fetch 'sources.planet_latest' from the config")
+            .as_ref(),
+        &state.source_cache_dir.join("planet-latest.osm.pbf"),
     );
 }
 
