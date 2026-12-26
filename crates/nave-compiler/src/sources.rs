@@ -1,5 +1,7 @@
-use std::io::{self, Write};
-use std::{fs::File, path::Path};
+use std::fs::{self, File};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use crate::gs;
 
@@ -9,17 +11,25 @@ fn get_src(url: &str, path: &Path) {
         return;
     }
 
-    let mut response = reqwest::blocking::get(url)
-        .expect("Error: failed to request source")
-        .error_for_status()
-        .expect("Error: source returned an unsuccessful HTTP status");
-    let mut file = File::create(path).expect("Error: failed to create source file");
+    println!();
 
-    response
-        .copy_to(&mut file)
-        .expect("Error: failed to download source to file");
+    let mut part_os = path.as_os_str().to_os_string();
+    part_os.push(".part");
+    let part_path = PathBuf::from(part_os);
 
-    println!("OK")
+    let status = Command::new("curl")
+        .args(["--fail", "--location", "--progress-bar", "-C", "-", "-o"])
+        .arg(&part_path)
+        .arg(url)
+        .status()
+        .expect("Error: failed to invoke curl");
+
+    if !status.success() {
+        panic!("Error: curl failed to download source (exit status: {status})");
+    }
+
+    fs::rename(&part_path, path).expect("Error: failed to finalize downloaded source file");
+    println!("OK");
 }
 
 pub fn get(state: &gs::GlobalState) {
